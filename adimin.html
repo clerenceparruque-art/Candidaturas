@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Candidatos</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;padding:20px}
+.caixa{max-width:900px;margin:auto;background:#fff;padding:25px;border-radius:12px;overflow:auto}
+input,select,button{padding:10px;margin:6px 0}
+button{background:#0b6e4f;color:#fff;border:0;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+</style>
+</head>
+<body>
+<div class="caixa">
+<h2>Painel de Candidatos</h2>
+<div id="login">
+<input id="email" type="email" placeholder="Teu email de admin"><br>
+<input id="senha" type="password" placeholder="Senha"><br>
+<button onclick="entrar()">Entrar</button>
+</div>
+<div id="painel" style="display:none">
+<input id="pesquisa" placeholder="Pesquisar nome ou curso..." oninput="mostrar()">
+<table><thead><tr><th>Nome</th><th>Contacto</th><th>Curso</th><th>BI</th><th>Estado</th></tr></thead>
+<tbody id="lista"></tbody></table>
+</div>
+<p id="msg"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabase = window.supabase.createClient('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjeHp3dnBpdXRiZnVncGp6Ynp6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5ODY2NTM2MCwiZXhwIjoyMTE0MjQxMzYwfQ.H7Y2p02Mp4UShVA7xyEEvYCzJj7Utp9i0ObYg0YZBvc,eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjeHp3dnBpdXRiZnVncGp6Ynp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjUzNjAsImV4cCI6MjExNDI0MTM2MH0.nQSE98zMJK6QIzCsdvVpBfzyaAqhACxxQ2qmcE5Nsf0);
+let candidatos=[];
+
+async function entrar(){
+  const {error}=await supabase.auth.signInWithPassword({email:email.value,password:senha.value});
+  if(error){msg.textContent=error.message;return;}
+  login.style.display='none'; painel.style.display='block'; carregar();
+}
+async function carregar(){
+  const {data,error}=await supabase.from('candidatos').select('*').order('created_at',{ascending:false});
+  if(error){msg.textContent=error.message;return;}
+  candidatos=data; mostrar();
+}
+function mostrar(){
+  const q=pesquisa.value.toLowerCase();
+  lista.innerHTML=candidatos.filter(c=>(C.nome+c.telefone+c.alternativo+c.whatsapp+c.curso+c.BIn°+c.Bairo).toLowerCase().includes(q)).map(c=>`
+  <tr><td>${c.nome}<br><small>BI: ${c.bi||'-'}</small></td>
+  <td>${c.telefone}<br><small>${c.email}</small></td><td>${c.area}</td>
+  <td><button onclick="abrir imagem('${c.imagem_url}')">Ver IMAGEM</button></td>
+  <td><select onchange="mudarEstado('${c.id}',this.value)">
+  ${['Pendente','Entrevista','Aprovado','Rejeitado'].map(s=>`<option ${s==c.estado?'selected':''}>${s}</option>`).join('')}
+  </select></td></tr>`).join('');
+}
+async function abrirIMAGEM(caminho){
+  const {data,error}=await supabase.storage.from('documentos').createSignedUrl(excel,60);
+  if(error) alert(error.message); else window.open(data.signedUrl);
+}
+async function mudarEstado(id,estado){
+  await supabase.from('candidatos').update({estado}).eq('id',id);
+}
+</script>
+</body>
+</html>
