@@ -33,15 +33,32 @@ button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:10px;backg
 <option>31 - 40 anos</option>
 <option>Mais de 40 anos</option>
 </select>
+<label>Província</label>
+<select id="provincia" required>
+<option value="">Escolhe</option>
+<option>Maputo Cidade</option>
+<option>Maputo Província</option>
+<option>Gaza</option>
+<option>Inhambane</option>
+<option>Sofala</option>
+<option>Manica</option>
+<option>Tete</option>
+<option>Zambézia</option>
+<option>Nampula</option>
+<option>Niassa</option>
+<option>Cabo Delgado</option>
+</select>
+<label>Bairro</label>
+<input id="bairro" required placeholder="O teu bairro">
 <label>Curso</label>
 <select id="curso" required>
 <option value="">Escolhe</option>
-<option>Informática</option>
-<option>Electricidade Industrial</option>
-<option>Mecânica Industrial</option>
-<option>Gestão</option>
-<option>Contabilidade</option>
-<option>Outro</option>
+<option>APOIO ADMINISTRATIVO E GESTÃO</option>
+<option>MODA E CONFECÇÃO</option>
+<option>BELEZA E ESTÉTICA</option>
+<option>CULINÁRIA E CONFEITARIA</option>
+<option>INGLÊS</option>
+<option>INFORMÁTICA & MARKETING DIGITAL</option>
 </select>
 <button id="btn">Enviar inscrição</button>
 <div id="msg"></div>
@@ -60,17 +77,19 @@ document.getElementById(`f`).addEventListener(`submit`, async function(e){
     nome: document.getElementById(`nome`).value.trim(),
     numero: document.getElementById(`numero`).value.trim(),
     faixa_etaria: document.getElementById(`faixa`).value,
+    provincia: document.getElementById(`provincia`).value,
+    bairro: document.getElementById(`bairro`).value.trim(),
     curso: document.getElementById(`curso`).value
   };
+  var cab = new Headers();
+  cab.append(`apikey`, CHAVE);
+  cab.append(`Authorization`, `Bearer ` + CHAVE);
+  cab.append(`Content-Type`, `application/json`);
+  cab.append(`Prefer`, `return=minimal`);
   try {
     var r = await fetch(URL_SB + `/rest/v1/inscricoes`, {
       method: `POST`,
-      headers: {
-        `apikey`: CHAVE,
-        `Authorization`: `Bearer ` + CHAVE,
-        `Content-Type`: `application/json`,
-        `Prefer`: `return=minimal`
-      },
+      headers: cab,
       body: JSON.stringify(dados)
     });
     if (r.ok) {
