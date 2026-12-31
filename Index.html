@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>WAKE-UP>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidatura Profissional</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;margin:0;padding:20px}
+.caixa{max-width:520px;margin:auto;background:#fff;padding:25px;border-radius:12px}
+input,select,button{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
+button{background:#0b6e4f;color:#fff;border:0;border-radius:8px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="caixa">
+<h2>Candidatura Profissional 2027</h2>
+<form id="form">
+<input id="nome" placeholder="Nome completo" required>
+<input id="telefone" type="alternativo" placeholder="Encarregado" required>
+<input id="telefone" placeholder="Telefone / WhatsApp" required>
+<input id="bi" placeholder="Número do BI">
+<select id="curso" required>
+<option value="">Selecione o curso</option>
+<option>Administração e negócios</option><option>Informática digital</option>
+<option>Inglês aplicado</option><option>Confeitaria/Beleza e moda</option><option>Outra</option>
+</select>
+<label>BI em Imagem:</label>
+<input id="bi" type="file" accept=".imagem" required>
+<label><input type="checkbox" required style="width:auto"> Autorizo o tratamento dos meus dados para esta candidatura</label>
+<button id="btn">Enviar Candidatura</button>
+<p id="msg">Bem-vindo ao portal de candidatura da Wake-up, aguarde pelamensagem de confirmação</p>
+</form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabase = window.supabase.createClient('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjeHp3dnBpdXRiZnVncGp6Ynp6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5ODY2NTM2MCwiZXhwIjoyMTE0MjQxMzYwfQ.H7Y2p02Mp4UShVA7xyEEvYCzJj7Utp9i0ObYg0YZBvc,eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjeHp3dnBpdXRiZnVncGp6Ynp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjUzNjAsImV4cCI6MjExNDI0MTM2MH0.nQSE98zMJK6QIzCsdvVpBfzyaAqhACxxQ2qmcE5Nsf0);
+
+document.getElementById('imagem').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn=document.getElementById('btn'), msg=document.getElementById('msg');
+  btn.disabled=true; btn.textContent='A enviar...';
+
+  const file=document.getElementById('bi').files[0];
+  const caminho = `cvs/${Date.now()}-${file.name}`;
+
+  const {error:erroUpload} = await supabase.storage.from('documentos').upload(caminho,file);
+  if(erroUpload){ msg.textContent='Erro no CV: '+erroUpload.message; btn.disabled=false; return; }
+
+  const {error} = await supabase.from('candidatos').insert({
+    nome: nome.value, email: email.value, telefone: telefone.value,
+    bi: bi.value, area: area.value, cv_url: caminho
+  });
+
+  if(error){ msg.textContent='Erro: '+error.message; }
+  else { msg.textContent='✅ Candidatura enviada com sucesso!'; e.target.reset(); }
+  btn.disabled=false; btn.textContent='Enviar Candidatura';
+});
+</script>
+</body>
+</html>
