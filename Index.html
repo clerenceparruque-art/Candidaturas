@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>WAKE-UP>
+  <link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Candidatura Profissional</title>
@@ -57,5 +58,6 @@ document.getElementById('imagem').addEventListener('submit', async (e)=>{
   btn.disabled=false; btn.textContent='Enviar Candidatura';
 });
 </script>
-</body>
+</body><p style="text-align:center"><a href="candidato.html">Já me candidatei / Criar conta e acompanhar</a></p>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </html>
