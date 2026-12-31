@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><title>Minha Candidatura</title>
+<style>body{font-family:Arial;background:#f4f6f8;padding:20px}.caixa{max-width:520px;margin:auto;background:#fff;padding:25px;border-radius:12px}input,select,button{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}button{background:#0b6e4f;color:#fff;border:0;border-radius:8px}.estado{font-size:22px;color:#0b6e4f;font-weight:bold}</style></head>
+<body><div class="caixa"><h2>Minha Candidatura</h2>
+<div id="auth">
+<input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha">
+<button onclick="entrar()">Entrar</button><button onclick="registar()">Criar conta</button></div>
+
+<form id="form" style="display:none">
+<input id="nome" placeholder="Nome completo" required><input id="telefone" placeholder="Telefone" required>
+<input id="bi" placeholder="BI"><select id="area"><option>Administração</option><option>Informática</option><option>Saúde</option><option>Educação</option><option>Outra</option></select>
+<label>CV em PDF</label><input id="cv" type="file" accept=".pdf" required>
+<button>Enviar Candidatura</button></form>
+
+<div id="painel" style="display:none"></div><p id="msg"></p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabase=window.supabase.createClient('{"name":"Candidaturas","short_name":"Candidaturas","start_url":"candidato.html","display":"standalone","background_color":"#ffffff","theme_color":"#0b6e4f","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}'self.addEventListener('fetch',e=>{}););
+let user;
+async function registar(){const{error}=await supabase.auth.signUp({email:email.value,password:senha.value});msg.textContent=error?error.message:'Conta criada. Agora toca Entrar.'}
+async function entrar(){const{data,error}=await supabase.auth.signInWithPassword({email:email.value,password:senha.value});if(error){msg.textContent=error.message;return}user=data.user;auth.style.display='none';verificar()}
+async function verificar(){const{data}=await supabase.from('candidatos').select('*').eq('user_id',user.id).maybeSingle();
+if(!data){form.style.display='block';return}
+painel.style.display='block';painel.innerHTML=`<p>Olá, <b>${data.nome}</b></p><p>Área: ${data.area}</p><p class="estado">${data.estado}</p><p>${data.observacao||'A tua candidatura está a ser acompanhada.'}</p><p>${data.data_entrevista?'Entrevista: '+new Date(data.data_entrevista).toLocaleString('pt-PT'):''}</p>`}
+form.addEventListener('submit',async e=>{e.preventDefault();const f=cv.files[0],caminho=`cvs/${Date.now()}-${f.name}`;
+const{error:eu}=await supabase.storage.from('documentos').upload(caminho,f);if(eu){msg.textContent=eu.message;return}
+const{error}=await supabase.from('candidatos').insert({nome:nome.value,email:user.email,telefone:telefone.value,bi:bi.value,area:area.value,cv_url:caminho,user_id:user.id});
+msg.textContent=error?error.message:'✅ Enviada!';if(!error){form.style.display='none';verificar()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
