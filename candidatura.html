@@ -16,7 +16,7 @@
 <div id="painel" style="display:none"></div></div><p id="msg"></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.onerror=function(e,s,l){alert('LINHA '+l+': '+e)}</script><script>
-const supabase=window.supabase.createClient('https://rcxzwvpiutbfugpjzbzz.supabase.co','sb_publishable_VtEGBp8X3TRSYRQTztO0rA_QWamSPaT')';
+const supabase=window.supabase.createClient("https://rcxzwvpiutbfugpjzbzz.supabase.co","sb_publishable_VtEGBp8X3TRSYRQTztO0rA_QWamSPaT");
 let user;
 async function registar(){const{error}=await supabase.auth.signUp({email:email.value,password:senha.value});msg.textContent=error?error.message:'Conta criada. Agora toca Entrar.'}
 async function entrar(){const{data,error}=await supabase.auth.signInWithPassword({email:email.value,password:senha.value});if(error){msg.textContent=error.message;return}user=data.user;auth.style.display='none';verificar()}
