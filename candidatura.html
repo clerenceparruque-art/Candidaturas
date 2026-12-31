@@ -16,7 +16,7 @@
 <div id="painel" style="display:none"></div><p id="msg"></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const supabase=window.supabase.createClient(eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjeHp3dnBpdXRiZnVncGp6Ynp6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5ODY2NTM2MCwiZXhwIjoyMTE0MjQxMzYwfQ.H7Y2p02Mp4UShVA7xyEEvYCzJj7Utp9i0ObYg0YZBvc,eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjeHp3dnBpdXRiZnVncGp6Ynp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjUzNjAsImV4cCI6MjExNDI0MTM2MH0.nQSE98zMJK6QIzCsdvVpBfzyaAqhACxxQ2qmcE5Nsf0);
+const supabase=window.supabase.createClient('https://rcxzwvpiutbfugpjzbzz.supabase.co'sb_publishable_VtEGBp8X3TRSYRQTztO0rA_QWamSPaT')';
 let user;
 async function registar(){const{error}=await supabase.auth.signUp({email:email.value,password:senha.value});msg.textContent=error?error.message:'Conta criada. Agora toca Entrar.'}
 async function entrar(){const{data,error}=await supabase.auth.signInWithPassword({email:email.value,password:senha.value});if(error){msg.textContent=error.message;return}user=data.user;auth.style.display='none';verificar()}
