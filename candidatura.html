@@ -1,31 +1,94 @@
-<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json"><title>Minha Candidatura</title>
-<style>body{font-family:Arial;background:#f4f6f8;padding:20px}.caixa{max-width:520px;margin:auto;background:#fff;padding:25px;border-radius:12px}input,select,button{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}button{background:#0b6e4f;color:#fff;border:0;border-radius:8px}.estado{font-size:22px;color:#0b6e4f;font-weight:bold}</style></head>
-<body><div class="caixa"><h2>Minha Candidatura</h2>
-<div id="auth">
-<input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha">
-<button onclick="entrar()">Entrar</button><button onclick="registar()">Criar conta</button></div>
-
-<form id="form" style="display:none">
-<input id="nome" placeholder="Nome completo" required><input id="telefone" placeholder="Telefone" required>
-<input id="bi" placeholder="BI"><select id="area"><option>Administração</option><option>Informática</option><option>Saúde</option><option>Educação</option><option>Outra</option></select>
-<label>CV em PDF</label><input id="cv" type="file" accept=".pdf" required>
-<button>Enviar Candidatura</button></form>
-
-<div id="painel" style="display:none"></div></div><p id="msg"></p></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.onerror=function(e,s,l){alert('LINHA '+l+': '+e)}</script><script>
-var supabase=window.supabase.createClient("https://rcxzwvpiutbfugpjzbzz.supabase.co","sb_publishable_VtEGBp8X3TRSYRQTztO0rA_QWamSPaT");
-let user;
-async function registar(){const{error}=await supabase.auth.signUp({email:email.value,password:senha.value});msg.textContent=error?error.message:'Conta criada. Agora toca Entrar.'}
-async function entrar(){const{data,error}=await supabase.auth.signInWithPassword({email:email.value,password:senha.value});if(error){msg.textContent=error.message;return}user=data.user;auth.style.display='none';verificar()}
-async function verificar(){const{data}=await supabase.from('candidatos').select('*').eq('user_id',user.id).maybeSingle();
-if(!data){form.style.display='block';return}
-painel.style.display='block';painel.innerHTML=`<p>Olá, <b>${data.nome}</b></p><p>Área: ${data.area}</p><p class="estado">${data.estado}</p><p>${data.observacao||'A tua candidatura está a ser acompanhada.'}</p><p>${data.data_entrevista?'Entrevista: '+new Date(data.data_entrevista).toLocaleString('pt-PT'):''}</p>`}
-form.addEventListener('submit',async e=>{e.preventDefault();const f=cv.files[0],caminho=`cvs/${Date.now()}-${f.name}`;
-const{error:eu}=await supabase.storage.from('documentos').upload(caminho,f);if(eu){msg.textContent=eu.message;return}
-const{error}=await supabase.from('candidatos').insert({nome:nome.value,email:user.email,telefone:telefone.value,bi:bi.value,area:area.value,cv_url:caminho,user_id:user.id});
-msg.textContent=error?error.message:'✅ Enviada!';if(!error){form.style.display='none';verificar()}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscrição</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:20px}
+.box{max-width:480px;margin:30px auto;background:#111c33;padding:24px;border-radius:16px}
+h1{font-size:24px;margin:0 0 6px}
+p{color:#b9c4d8}
+label{display:block;margin:16px 0 6px;font-weight:bold}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #33415e;background:#0b1220;color:#fff;box-sizing:border-box;font-size:16px}
+button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:10px;background:#f59e0b;color:#111;font-size:17px;font-weight:bold}
+#msg{margin-top:16px;text-align:center;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Inscrição</h1>
+<p>Preenche os dados abaixo para te inscreveres.</p>
+<form id="f">
+<label>Nome completo</label>
+<input id="nome" required placeholder="O teu nome">
+<label>Número de telefone</label>
+<input id="numero" required type="tel" placeholder="84 000 0000">
+<label>Faixa etária</label>
+<select id="faixa" required>
+<option value="">Escolhe</option>
+<option>15 - 18 anos</option>
+<option>19 - 24 anos</option>
+<option>25 - 30 anos</option>
+<option>31 - 40 anos</option>
+<option>Mais de 40 anos</option>
+</select>
+<label>Curso</label>
+<select id="curso" required>
+<option value="">Escolhe</option>
+<option>Informática</option>
+<option>Electricidade Industrial</option>
+<option>Mecânica Industrial</option>
+<option>Gestão</option>
+<option>Contabilidade</option>
+<option>Outro</option>
+</select>
+<button id="btn">Enviar inscrição</button>
+<div id="msg"></div>
+</form>
+</div>
+<script>
+var URL_SB = `https://rcxzwpiutbfugpjzbzz.supabase.co`;
+var CHAVE = `sb_publishable_VtEGBp8X3TRSYRQTztOOrA_QWamSPaT`;
+document.getElementById(`f`).addEventListener(`submit`, async function(e){
+  e.preventDefault();
+  var btn = document.getElementById(`btn`);
+  var msg = document.getElementById(`msg`);
+  btn.disabled = true;
+  btn.textContent = `A enviar...`;
+  var dados = {
+    nome: document.getElementById(`nome`).value.trim(),
+    numero: document.getElementById(`numero`).value.trim(),
+    faixa_etaria: document.getElementById(`faixa`).value,
+    curso: document.getElementById(`curso`).value
+  };
+  try {
+    var r = await fetch(URL_SB + `/rest/v1/inscricoes`, {
+      method: `POST`,
+      headers: {
+        `apikey`: CHAVE,
+        `Authorization`: `Bearer ` + CHAVE,
+        `Content-Type`: `application/json`,
+        `Prefer`: `return=minimal`
+      },
+      body: JSON.stringify(dados)
+    });
+    if (r.ok) {
+      msg.style.color = `#4ade80`;
+      msg.textContent = `Inscrição enviada com sucesso!`;
+      document.getElementById(`f`).reset();
+    } else {
+      var t = await r.text();
+      msg.style.color = `#f87171`;
+      msg.textContent = `Erro: ` + t;
+    }
+  } catch (err) {
+    msg.style.color = `#f87171`;
+    msg.textContent = `Erro de ligação: ` + err.message;
+  }
+  btn.disabled = false;
+  btn.textContent = `Enviar inscrição`;
+});
+</script>
+</body>
+</html>
