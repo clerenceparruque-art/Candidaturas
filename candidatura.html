@@ -39,7 +39,15 @@ button:disabled{background:#adb5bd}
 
 <label>Número de telefone (WhatsApp)</label>
 <input id="telefone" type="tel" placeholder="84 XXX XXXX">
-
+<label>Faixa etária</label>
+<select id="faixa">
+<option value="">Escolhe a tua idade</option>
+<option>Menos de 18 anos</option>
+<option>18 a 24 anos</option>
+<option>25 a 34 anos</option>
+<option>35 a 44 anos</option>
+<option>45 anos ou mais</option>
+</select>
 <label>Província</label>
 <select id="provincia">
 <option value="">Escolhe a província</option>
@@ -99,6 +107,7 @@ function enviar(){
   var nome = document.getElementById("nome").value.trim();
   var tel = document.getElementById("telefone").value.replace(/\D/g,"");
   var prov = document.getElementById("provincia").value;
+  var faixa = document.getElementById("faixa").value;
   var bairro = document.getElementById("bairro").value.trim();
   var centro = document.getElementById("centro").value;
   var msg = document.getElementById("msg");
@@ -126,6 +135,7 @@ function enviar(){
     body: JSON.stringify({
       nome: nome,
       numero: tel,
+      faixa_etaria: faixa,
       provincia: prov,
       bairro: bairro + " (Centro: " + centro + ")",
       curso: cursoSel
