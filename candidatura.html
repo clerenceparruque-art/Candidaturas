@@ -143,7 +143,7 @@ function enviar(){
       return r.text().then(function(t){ throw new Error(t); });
     }
   }).catch(function(e){
-    msg.textContent = "Erro ao enviar. Tenta outra vez ou fala connosco no WhatsApp.";
+    msg.textContent = "Erro" + e.message;
     btn.disabled = false; btn.textContent = "Enviar inscrição";
   });
 }
